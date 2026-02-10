@@ -21,7 +21,9 @@ async fn main() {
     let mut config = Configuration::default();
 
     config
-        .address((10, 0, 0, 1))
+        .name("utun8")
+        .address((10, 1, 0, 10))
+        .destination((10, 1, 0, 20))
         .netmask((255, 255, 255, 0))
         .up();
 
@@ -35,6 +37,7 @@ async fn main() {
     let mut framed = dev.into_framed();
 
     while let Some(packet) = framed.next().await {
+        println!("comes in ...");
         match packet {
             Ok(pkt) => match ip::Packet::new(pkt.get_bytes()) {
                 Ok(ip::Packet::V4(pkt)) => match icmp::Packet::new(pkt.payload()) {
@@ -63,6 +66,7 @@ async fn main() {
                                 .unwrap()
                                 .build()
                                 .unwrap();
+                            println!("comes in 2...");
                             framed.send(TunPacket::new(reply)).await.unwrap();
                         }
                         _ => {}
